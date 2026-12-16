@@ -1,7 +1,8 @@
 # MLADM — Multi-Layer Attack Difficulty Model
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25298037.svg)](https://doi.org/10.5281/zenodo.25298037)
-[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![npm](https://img.shields.io/npm/v/mladm.svg)](https://www.npmjs.com/package/mladm)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://github.com/dinhnhatbang/mladm/blob/main/LICENSE)
 
 Reference TypeScript implementation of the **Multi-Layer Attack Difficulty Model (MLADM)** from
 Dinh, N. B. (2026), *Multi-Layer Attack Difficulty Model (MLADM): A Generalized Framework for Quantifying Real-World Adversarial Resistance Beyond Cryptographic Complexity*, Zenodo, [doi:10.5281/zenodo.25298037](https://doi.org/10.5281/zenodo.25298037).
@@ -12,48 +13,55 @@ definitions.
 
 Real-world systems are defended by several layers at once: cryptography, infrastructure,
 endpoints and people. MLADM scores how hard a system is to attack as one normalized number
-$D \in [0, 1]$. A layer that holds keeps its share of the score. A layer that is fully
+D ∈ [0, 1]. A layer that holds keeps its share of the score. A layer that is fully
 breached sends the whole score to zero, however strong the other layers are. Breaking the
 weakest layer is enough.
 
-For each defense layer $i \in \{1, \dots, k\}$:
+For each defense layer i ∈ {1, …, k}:
 
 | Symbol | Field | Domain | Meaning |
 |---|---|---|---|
-| $R_i$ | `R` | $[0, 1]$ | Baseline structural resilience of the layer |
-| $A_i$ | `A` | $[0, 1]$ | Normalized adversarial capability / pressure applied to the layer |
-| $\gamma_i$ | `gamma` | $\ge 0$, default $1$ | Sensitivity of the layer to that pressure |
-| $w_i$ | `w` | $> 0$, $\sum_i w_i = 1$ | Structural weight of the layer |
+| Rᵢ | `R` | [0, 1] | Baseline structural resilience of the layer |
+| Aᵢ | `A` | [0, 1] | Normalized adversarial capability / pressure applied to the layer |
+| γᵢ | `gamma` | ≥ 0, default 1 | Sensitivity of the layer to that pressure |
+| wᵢ | `w` | > 0, Σ wᵢ = 1 | Structural weight of the layer |
 
-**Residual resistance** of layer $i$:
+**Residual resistance** of layer i:
 
-$$\phi_i = \max\big(0,\ \min(1,\ R_i - \gamma_i A_i)\big)$$
+```text
+φᵢ = max(0, min(1, Rᵢ − γᵢ·Aᵢ))
+```
 
 **Attack difficulty** (weighted geometric aggregation of the residuals):
 
-$$D = \prod_{i=1}^{k} \max\Big(0,\ \min\big(1,\ R_i - \gamma_i A_i\big)\Big)^{w_i} = \prod_{i=1}^{k} \phi_i^{\,w_i}$$
+```text
+      k                                    k
+D  =  ∏  max(0, min(1, Rᵢ − γᵢ·Aᵢ)) ^ wᵢ  =  ∏  φᵢ ^ wᵢ
+     i=1                                  i=1
+```
 
 **Zero-pressure baseline**:
 
-$$D_0 = \prod_{i=1}^{k} R_i^{\,w_i}$$
+```text
+       k
+D₀  =  ∏  Rᵢ ^ wᵢ
+      i=1
+```
 
 ### Axiomatic properties
 
 The test suite checks each property below on thousands of seeded random configurations
 and on hand-picked edge cases.
 
-1. **Boundedness.** $0 \le D \le D_0 \le 1$.
-2. **Monotonicity.** Raising $R_i$ never lowers $D$. Raising $A_i$ or $\gamma_i$ never raises $D$.
-3. **Weakest-link collapse.** If $\gamma_j A_j \ge R_j$ for any layer $j$, then $\phi_j = 0$ and $D = 0$, even when every other layer has $R = 1$.
-4. **Zero-pressure identity.** If $A_i = 0$ for every $i$, then $D = D_0$.
+1. **Boundedness.** 0 ≤ D ≤ D₀ ≤ 1.
+2. **Monotonicity.** Raising Rᵢ never lowers D. Raising Aᵢ or γᵢ never raises D.
+3. **Weakest-link collapse.** If γⱼ·Aⱼ ≥ Rⱼ for any layer j, then φⱼ = 0 and D = 0, even when every other layer has R = 1.
+4. **Zero-pressure identity.** If Aᵢ = 0 for every i, then D = D₀.
 
 ## Installation
 
-The package is not on npm yet. Install it straight from GitHub; the `prepare` script builds it
-during installation:
-
 ```sh
-npm install github:dinhnhatbang/mladm
+npm install mladm
 ```
 
 Requires Node.js ≥ 22.18. The library uses no Node-specific APIs, so it also runs in browsers and other JavaScript runtimes.
@@ -115,25 +123,25 @@ interface MladmResult {
 ```
 
 `weakestLayer` is the layer with the smallest weighted contribution, which is the layer that
-lowers $D$ the most. It takes weights into account, so it is not always the layer with the
+lowers D the most. It takes weights into account, so it is not always the layer with the
 lowest raw residual. Ties go to the layer listed first. It is `null` only when no layer lowers
-$D$ at all.
+D at all.
 
 ### Other exports
 
 | Export | Description |
 |---|---|
-| `residualResistance(layer)` | $\phi_i$ for a single layer |
-| `baselineDifficulty(layers, options?)` | $D_0$ |
+| `residualResistance(layer)` | φᵢ for a single layer |
+| `baselineDifficulty(layers, options?)` | D₀ |
 | `validateLayers(layers, options?)` | Throws `MladmValidationError` on the first violation |
 | `normalizeWeights(layers)` | Returns a copy with weights rescaled so they sum to 1 |
 | `MladmValidationError` | Error class thrown for invalid input (subclass of `Error`) |
-| `WEIGHT_TOLERANCE` | `1e-6`, the default tolerance for $\lvert\sum w_i - 1\rvert$ |
+| `WEIGHT_TOLERANCE` | `1e-6`, the default tolerance for \|Σ wᵢ − 1\| |
 | `DEFAULT_GAMMA` | `1.0` |
 
 `options` takes these fields:
 
-- `normalizeWeights?: boolean`: rescale weights instead of rejecting weights that do not sum to 1. Each weight must still be $> 0$.
+- `normalizeWeights?: boolean`: rescale weights instead of rejecting weights that do not sum to 1. Each weight must still be > 0.
 - `tolerance?: number`: override `WEIGHT_TOLERANCE`.
 
 ### Validation
@@ -142,10 +150,10 @@ Every entry point throws a `MladmValidationError` with a descriptive message in 
 
 - `layers` is not an array, or is empty.
 - A layer has a missing, empty or duplicate `name`.
-- `R` or `A` is outside $[0, 1]$, or is not a finite number.
+- `R` or `A` is outside [0, 1], or is not a finite number.
 - `gamma` is negative or not finite.
-- `w` is $\le 0$ or not finite.
-- $\lvert\sum_i w_i - 1\rvert > 10^{-6}$ and `normalizeWeights` is not set.
+- `w` is ≤ 0 or not finite.
+- \|Σ wᵢ − 1\| > 10⁻⁶ and `normalizeWeights` is not set.
 
 ```text
 MladmValidationError: Layer[3] "human": A (adversarial pressure) must be a finite number in [0, 1], got 1.2.
@@ -180,4 +188,4 @@ If you use MLADM in academic work, please cite:
 
 ## License
 
-[Apache License 2.0](LICENSE)
+[Apache License 2.0](https://github.com/dinhnhatbang/mladm/blob/main/LICENSE)

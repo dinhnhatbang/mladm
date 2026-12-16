@@ -1,6 +1,6 @@
 {
   "name": "mladm",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Reference implementation of the Multi-Layer Attack Difficulty Model (MLADM) for quantifying real-world adversarial resistance beyond cryptographic complexity (DOI: 10.5281/zenodo.25298037).",
   "keywords": [
     "mladm",
