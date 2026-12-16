@@ -1,0 +1,69 @@
+{
+  "name": "mladm",
+  "version": "1.0.0",
+  "description": "Reference implementation of the Multi-Layer Attack Difficulty Model (MLADM) for quantifying real-world adversarial resistance beyond cryptographic complexity (DOI: 10.5281/zenodo.25298037).",
+  "keywords": [
+    "mladm",
+    "security",
+    "attack-difficulty",
+    "adversarial-resistance",
+    "defense-in-depth",
+    "threat-modeling",
+    "risk-assessment",
+    "security-metrics"
+  ],
+  "author": {
+    "name": "Nhat Bang Dinh",
+    "url": "https://github.com/dinhnhatbang"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dinhnhatbang/mladm.git"
+  },
+  "homepage": "https://github.com/dinhnhatbang/mladm#readme",
+  "bugs": {
+    "url": "https://github.com/dinhnhatbang/mladm/issues"
+  },
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/esm/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE",
+    "CITATION.cff"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node scripts/write-cjs-package.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "node --test \"test/*.test.ts\"",
+    "test:dist": "node --test \"test/dist/*.test.*\"",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run test:dist",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}
